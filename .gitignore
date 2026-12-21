@@ -1,0 +1,56 @@
+# Terraform caches and local state, including workspaces and backups
+.terraform/
+terraform.tfstate.d/
+*.tfstate
+*.tfstate.*
+*.tfstate-*
+.terraform.tfstate.lock.info
+crash.log
+crash.*.log
+
+# Keep .terraform.lock.hcl in version control for every root.
+# Use *.tfvars.example and *.tfbackend.example for synthetic examples.
+*.tfvars
+*.tfvars.json
+*.tfbackend
+backend.hcl
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+.terraformrc
+terraform.rc
+credentials.tfrc.json
+
+# Use these names for local plan files, exports and scanner reports.
+tfplan
+tfplan.*
+*.tfplan
+*.tfplan.*
+*.plan
+plan.json
+*.log
+.reports/
+
+# Local credentials and environment settings
+.env
+.env.*
+!.env.example
+.config/gcloud/
+application_default_credentials.json
+gha-creds-*.json
+*service-account*.json
+*service_account*.json
+*-key.json
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Local tools and editors
+.venv/
+__pycache__/
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

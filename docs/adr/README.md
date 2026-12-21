@@ -1,0 +1,12 @@
+# Architecture decision records
+
+Accepted decisions describe the intended design. Acceptance does not imply a deployed control. The [roadmap](../../ROADMAP.md) tracks implementation and evidence separately.
+
+| Record | Decision | Status |
+| --- | --- | --- |
+| [0001](0001-environment-isolation.md) | Separate projects and Terraform roots | Accepted for design |
+| [0002](0002-state-bootstrap.md) | Externally bootstrap versioned GCS state | Accepted for design |
+| [0003](0003-runtime-and-data-path.md) | Authenticate service calls and use private database networking | Accepted for design |
+| [0004](0004-keyless-delivery.md) | Use short-lived identities for operators and GitHub Actions | Accepted for design |
+
+Add a numbered record for a material change. Include context, alternatives, consequences and a verification method. Link a replacement from the superseded record to preserve history.
