@@ -1,6 +1,6 @@
 # Delivery roadmap
 
-**Current phase — 2. Core Infrastructure.** Later phases describe intended work. Completion requires evidence for the exit criteria. A documented cloud control remains unverified until it is tested in an authorized environment.
+**Phases 1 and 2 complete.** Phase 3 is next. No networking, environment roots or deployment workflows have been implemented. Completion requires evidence for the exit criteria. A documented cloud control remains unverified until it is tested in an authorized environment.
 
 ## 1. Project Foundation
 
@@ -24,23 +24,24 @@
 
 **Foundation review · 2026-12-21**
 
-Terraform CLI matched 1.16.3. TFLint 0.66.0 loaded the Google 0.41.0 ruleset. Checkov 3.4.15 loaded the Terraform policy configuration. Both Mermaid diagrams parsed. Local link, Git whitespace and ignore checks passed, including nested lock files. No Terraform configuration exists yet, so provider validation, infrastructure scans and Terraform Test have no coverage. Cloud controls remain untested.
+Terraform CLI matched 1.16.3. TFLint 0.66.0 loaded the Google 0.41.0 ruleset. Checkov 3.4.15 loaded the Terraform policy configuration. Both Mermaid diagrams parsed. Local link, Git whitespace and ignore checks passed, including nested lock files. At the end of Phase 1 there were no Terraform targets. The Phase 2 review below covers the first three modules.
 
 ## 2. Core Infrastructure
 
-[Issue #10](https://github.com/AGaroxs/terraform-gcp-infrastructure/issues/10) covers [Secret Manager containers](modules/secret_manager/README.md). The module manages metadata only. External version creation and rotation remain operational prerequisites under [ADR 0006](docs/adr/0006-secret-containers.md).
+**Dependencies** — Phase 1 design, toolchain and module contracts.
 
-[Issue #9](https://github.com/AGaroxs/terraform-gcp-infrastructure/issues/9) covers the [application storage module](modules/storage/README.md). Its plan-only tests use a mocked provider. Live access logging requires an existing destination as described in [ADR 0005](docs/adr/0005-application-storage.md).
-
-**Dependencies** — Phase 1 review, accepted tool baseline and module contracts. Offline work can begin without billing, ADC or GCS access.
-
-**Work** — Build a complete private Artifact Registry Docker repository module first. Then add application storage and Secret Manager containers as separate changes. Document typed inputs, validation, safe defaults, deletion behavior and minimal outputs. Use synthetic fixtures and mocked Google providers. Keep secret values and state buckets outside these modules.
+| Issue | Delivered scope | Caller responsibility |
+| --- | --- | --- |
+| [#8](https://github.com/AGaroxs/terraform-gcp-infrastructure/issues/8) | [Docker repository](modules/artifact_registry/README.md) | Scope access and protect deployed and rollback images before enabling cleanup. |
+| [#9](https://github.com/AGaroxs/terraform-gcp-infrastructure/issues/9) | [Application storage](modules/storage/README.md) | Supply a separate private log destination under [ADR 0005](docs/adr/0005-application-storage.md). |
+| [#10](https://github.com/AGaroxs/terraform-gcp-infrastructure/issues/10) | [Secret containers](modules/secret_manager/README.md) | Supply and rotate versions externally under [ADR 0006](docs/adr/0006-secret-containers.md). |
+| [#11](https://github.com/AGaroxs/terraform-gcp-infrastructure/issues/11) | [Phase 2 validation and handoff](docs/phase-2-review.md) | Carry the documented risks into Phase 3 and future live checks. |
 
 **Exit criteria**
 
-- [ ] Each module passes recursive formatting, backend-disabled initialization, validation, TFLint and Checkov with reviewed findings and nonempty coverage.
-- [ ] Plan-only tests assert private storage settings, repository format, retention safeguards, metadata-only secrets and rejected invalid inputs.
-- [ ] Each module documents its API prerequisites, caller responsibilities, examples and outputs. No test requires a cloud identity.
+- [x] Each module passed recursive formatting, backend-disabled initialization, validation and TFLint. Checkov covered all three modules with seven passing checks and no skips. The review records the encryption coverage gap.
+- [x] Mocked plan-only tests checked storage privacy, Docker repository format, retention settings, secret metadata and invalid inputs. All 37 runs passed.
+- [x] Each module documents prerequisites, caller responsibilities, examples and outputs. The three README examples also passed independent mocked plans without cloud credentials.
 
 ## 3. Networking & Security
 
