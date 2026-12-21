@@ -12,7 +12,7 @@ A reusable Terraform blueprint for running a full-stack application on Google Cl
 | [Cloud Storage](modules/storage/README.md) | A private application bucket with versioning and a separate caller-supplied log destination | `bucket_name` |
 | [Secret Manager](modules/secret_manager/README.md) | Protected containers with automatic or explicit replication. An external writer supplies versions. | `secret_ids` |
 
-Each module README includes a synthetic example, API prerequisites and caller responsibilities. The repository has no deployable environment root. Networking and security are next in [Phase 3](ROADMAP.md#3-networking--security).
+Each module README includes a synthetic example, API prerequisites and caller responsibilities. The repository has no deployable environment root. [Phase 3](ROADMAP.md#3-networking--security) has started with the [address plan, API ownership and security boundaries](docs/networking.md). The VPC, Cloud SQL, Cloud Run and IAM changes are still planned.
 
 ## Planned integration
 
@@ -27,7 +27,7 @@ A single region per environment is the starting point. Multi-region failover, or
 
 1. Follow the request and dependency diagrams in the [architecture](docs/architecture.md).
 2. Review [trust boundaries and recovery](docs/security.md) and fill in the [cost worksheet](docs/cost-estimation.md) before proposing a deployment.
-3. Read the [decision records](docs/adr/README.md) and [phase gates](ROADMAP.md). The roadmap links the foundation and core infrastructure issues.
+3. Read the [decision records](docs/adr/README.md) and [phase gates](ROADMAP.md). The roadmap links each phase to its verification criteria.
 4. Follow the [contribution rules](AGENTS.md). Run the checks below from the repository root.
 
 ```sh

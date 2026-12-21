@@ -7,7 +7,7 @@ Both diagrams show the target deployment. The repository contains no environment
 ## One request in one environment
 
 ```mermaid
-flowchart LR
+flowchart TD
   browser["Browser"] -->|"HTTPS, same origin"| ui
   subgraph project["One Google Cloud project per environment"]
     ui["Cloud Run frontend<br/>React and server proxy"] -->|"HTTPS and Google ID token"| api["Cloud Run backend<br/>FastAPI"]
@@ -57,19 +57,23 @@ Use a single region for Cloud Run, the subnet, SQL, images and application stora
 
 ```mermaid
 flowchart TD
-  operator["Operator bootstrap<br/>project, billing, APIs and identities"] --> state["Dedicated GCS state bucket"]
+  operator["Operator bootstrap<br/>project and billing"] --> state["Dedicated GCS state bucket"]
   state --> root["Environment root"]
   operator --> trust["GitHub OIDC trust, Phase 5"]
   trust -.->|"Short-lived deploy identity"| root
-  root --> network["Network, subnet and private services access"]
-  root --> identities["Runtime service accounts"]
+  operator --> prerequisites["API enablement and service identities"]
+  prerequisites --> network["Network, subnet and private services access"]
+  root --> network
+  root --> identities["Runtime and migration accounts"]
   root --> images["Artifact Registry"]
   root --> objects["Application storage"]
   logbucket["Caller-managed access log bucket"] --> objects
   root --> secrets["Secret metadata"]
-  network --> db["Cloud SQL"]
+  network -->|"network_id after PSA"| db["Cloud SQL"]
   identities --> access["Resource grants and database login"]
   db --> access
+  identities --> migration["Migration login and schema grants"]
+  db --> migration
   objects --> access
   secrets --> access
   images --> build["Publish verified image digests"]
@@ -77,7 +81,7 @@ flowchart TD
   access --> api
   secrets --> writer["External writer adds a version"]
   writer --> api
-  network --> api
+  network -->|"Direct VPC egress"| api
   build --> ui["Frontend Cloud Run service"]
   api -->|"Service URL"| ui
   api --> invoke["Backend invoker grant"]
@@ -97,19 +101,19 @@ Arrows show prerequisites, including activities outside Terraform. Runtime secre
 | [`artifact_registry`](../modules/artifact_registry/README.md) | Project, region, repository ID and optional cleanup and encryption settings | `repository_uri` for a separate build step |
 | [`storage`](../modules/storage/README.md) | Project, unique bucket name, region, separate access log destination and optional noncurrent retention | `bucket_name` for application data only |
 | [`secret_manager`](../modules/secret_manager/README.md) | Project and distinct secret names. Automatic replication by default or explicit regions for user-managed replication | `secret_ids` maps names to unversioned IDs. An external writer supplies versions. |
-| `network` | Region, subnet CIDR, reserved service range | Network and subnet IDs, completed private services connection |
+| [`network`](networking.md#module-dependencies) | Project, region, subnet CIDR, address budget and reserved service range | `subnet_id` for Direct VPC egress and `network_id` with an explicit connection dependency |
 | `cloud_sql` | Network with private services access ready, engine version, capacity, backup policy | Instance connection name and database name |
 | `cloud_run`, used twice | Image digest, identity, ingress, scale bounds, optional network and secret references | Service name and canonical URL |
 | `observability` | Service and database identifiers, thresholds and verified channels | Alert policy and dashboard identifiers |
 
-Use output references for ordering. Make the network readiness output depend on the completed service networking connection, since the VPC ID alone does not establish readiness. Allow time for IAM propagation. Deploy images in a separate release step before declaring a revision. Never build containers in a Terraform provisioner.
+Pass `module.network.network_id` to the SQL private network input as described in [ADR 0007](adr/0007-private-network-readiness.md). The output carries the dependency on the Service Networking connection. Allow time for IAM propagation. Deploy images in a separate release step before declaring a revision. Never build containers in a Terraform provisioner.
 
 ## Environment and bootstrap sequence
 
 Choose a separate project, bucket and deployment identity per environment. Use the default CLI workspace and a stable `application` prefix inside each dedicated bucket. No state sharing. [ADR 0001](adr/0001-environment-isolation.md) explains isolation and [ADR 0002](adr/0002-state-bootstrap.md) defines the external bootstrap and recovery contract.
 
 1. Before a future deployment, confirm billing ownership, allowed regions, quotas, retention, alerts and operator authorization. Enable the APIs needed by that phase. Core requires Service Usage, Cloud Storage, Artifact Registry, Secret Manager and IAM as applicable.
-2. Before networking, enable Compute Engine, Service Networking, Cloud SQL Admin and Cloud Run. Check CIDR overlaps, address headroom during rollouts, private service allocation and organization policies. Add IAM Credentials, Security Token Service, Logging, Monitoring and Billing Budget APIs when their consumers are introduced, in the appropriate administration or workload project.
+2. The bootstrap operator follows the [API ownership matrix](networking.md#api-ownership). Review the [address plan](networking.md#address-plan) for overlap, rollout headroom, service allocations and organization policies. Add IAM Credentials, Security Token Service, Logging, Monitoring and Billing Budget APIs when their consumers are introduced, in the appropriate administration or workload project.
 3. Establish backend access independently of provider settings. Verify target project, bucket and identity before remote initialization. Do not connect to any backend for static validation.
 4. Start with offline modules. Introduce development composition before promotion to staging and production. All environments consume reviewed module revisions and independently verified image digests. Do not copy state or plan files between them.
 

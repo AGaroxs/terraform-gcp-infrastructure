@@ -1,6 +1,6 @@
 # Security model
 
-**Phase 1 design.** These controls are requirements for future work. No IAM policies, firewall rules, secrets, trust providers or workflows have been deployed.
+**Design requirements.** The [Phase 3 API ownership and privilege boundaries](networking.md#api-ownership) assign privileged operations to the bootstrap and identity administrators. No IAM policies, firewall rules, secrets, trust providers or workflows have been deployed.
 
 Protect four assets independently — application data, infrastructure state, the software supply chain and the identities allowed to change them. Assume forked pull requests, browser input, image tags and log fields are untrusted.
 
@@ -34,7 +34,7 @@ See [ADR 0004](adr/0004-keyless-delivery.md) and the [Google WIF deployment guid
 
 ## Network and application controls
 
-Use a custom-mode VPC and a regional subnet sized for multiple revisions. Reserve a non-overlapping private service range. Apply targeted egress controls for backend-to-database traffic. Account for the connector's required control and data ports before restricting egress. Private-range routing leaves other outbound traffic outside the VPC firewall path. Document any need for all-traffic inspection and its NAT costs.
+Follow the [address plan](networking.md#address-plan) and [invocation and database rules](networking.md#invocation-and-database-access). Use a custom-mode VPC and a regional subnet sized for multiple revisions. Reserve a non-overlapping private service range. Apply targeted egress controls for backend-to-database traffic. Account for the connector's required control and data ports before restricting egress. Private-range routing leaves other outbound traffic outside the VPC firewall path. Document any need for all-traffic inspection and its NAT costs.
 
 Enforce the invoker check on the backend. Allowlist frontend proxy routes, methods and destination. Drop inbound service identity headers. Keep user credentials separate from the Google service token, for example by using `X-Serverless-Authorization` for service identity. Check user permissions for every protected operation. Test for request forgery, unauthenticated writes and access across users. No service token may reach browser JavaScript.
 
