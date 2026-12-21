@@ -11,5 +11,6 @@ Accepted decisions describe the intended design. Acceptance does not imply a dep
 | [0005](0005-application-storage.md) | Separate application objects and access logs | Accepted for the storage module |
 | [0006](0006-secret-containers.md) | Separate secret containers from version management | Accepted for the Secret Manager module |
 | [0007](0007-private-network-readiness.md) | Order private SQL creation through the network output | Accepted for design |
+| [0008](0008-private-services-egress.md) | Restrict private services egress and sample subnet flow logs | Accepted for the network module |
 
 Add a numbered record for a material change. Include context, alternatives, consequences and a verification method. Link a replacement from the superseded record to preserve history.
