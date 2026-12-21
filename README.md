@@ -2,17 +2,18 @@
 
 A reusable Terraform blueprint for running a full-stack application on Google Cloud. The goal is to let teams deploy the same application to development, staging and production while keeping each environment's data, identities and Terraform state separate.
 
-**Phase 2 complete · Core Infrastructure.** Three independent Terraform modules passed local validation. The [Phase 2 review](docs/phase-2-review.md) records 37 mocked test runs, seven Checkov checks and the remaining operational risks. No Google Cloud resources were deployed.
+**Phase 3 · Networking & Security in progress.** Four independent Terraform modules are available for local validation. The [Phase 2 review](docs/phase-2-review.md) covers the three core modules. The [network module](modules/network/README.md) adds the private network foundation. No Google Cloud resources were deployed.
 
 ## Available modules
 
-| Module | What it manages | Only output |
+| Module | What it manages | Outputs |
 | --- | --- | --- |
 | [Artifact Registry](modules/artifact_registry/README.md) | A regional Docker repository with cleanup in dry-run mode by default | `repository_uri` |
 | [Cloud Storage](modules/storage/README.md) | A private application bucket with versioning and a separate caller-supplied log destination | `bucket_name` |
 | [Secret Manager](modules/secret_manager/README.md) | Protected containers with automatic or explicit replication. An external writer supplies versions. | `secret_ids` |
+| [Network](modules/network/README.md) | Custom VPC, backend subnet, private services access and egress rules | `network_id`, `subnet_id` |
 
-Each module README includes a synthetic example, API prerequisites and caller responsibilities. The repository has no deployable environment root. [Phase 3](ROADMAP.md#3-networking--security) has started with the [address plan, API ownership and security boundaries](docs/networking.md). The VPC, Cloud SQL, Cloud Run and IAM changes are still planned.
+Each module README includes a synthetic example, API prerequisites and caller responsibilities. The repository has no deployable environment root. Review the [address plan, API ownership and security boundaries](docs/networking.md) before integration. Cloud SQL, Cloud Run and IAM changes remain planned for [Phase 3](ROADMAP.md#3-networking--security).
 
 ## Planned integration
 
@@ -44,7 +45,7 @@ Each sample should match an ignore rule. Also check that `git check-ignore --no-
 | Tool | Baseline | Enforcement |
 | --- | --- | --- |
 | Terraform CLI | [1.16.3](https://releases.hashicorp.com/terraform/1.16.3/) | [Version file](.terraform-version). Future roots will require `= 1.16.3`. |
-| Google provider | [hashicorp/google 8.12.0](https://releases.hashicorp.com/terraform-provider-google/8.12.0/) | All three modules declare `>= 8.12.0, < 9.0.0` and were tested with 8.12.0. Future roots will use `~> 8.12.0` with reviewed lock files. |
+| Google provider | [hashicorp/google 8.12.0](https://releases.hashicorp.com/terraform-provider-google/8.12.0/) | All four modules declare `>= 8.12.0, < 9.0.0` and were tested with 8.12.0. Future roots will use `~> 8.12.0` with reviewed lock files. |
 | TFLint | [0.66.0](https://github.com/terraform-linters/tflint/releases/tag/v0.66.0) | [Configuration](.tflint.hcl) pins [Google rules 0.41.0](https://github.com/terraform-linters/tflint-ruleset-google/releases/tag/v0.41.0). |
 | Checkov | [3.4.15](https://pypi.org/project/checkov/3.4.15/) | [Terraform checks](.checkov.yaml) with local policies and no soft failure. |
 
@@ -57,7 +58,7 @@ tflint --version
 checkov --config-file .checkov.yaml --show-config
 ```
 
-Follow the [validation sequence](AGENTS.md#validation-once-terraform-exists) for each module. The [review commands](docs/phase-2-review.md#reproduce-the-review) cover all three from a clean checkout.
+Follow the [validation sequence](AGENTS.md#validation-once-terraform-exists) for each module. The [Phase 2 commands](docs/phase-2-review.md#reproduce-the-review) cover the core modules. For `TARGET=modules/network`, also [review the dependency graph](modules/network/README.md#local-verification).
 
 ## License
 
