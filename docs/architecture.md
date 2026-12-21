@@ -92,7 +92,7 @@ Arrows show prerequisites, including activities outside Terraform. Runtime secre
 | Environment root | Project, environment, region, resource names and policy | Runtime identities and resource-specific grants, selected service URLs |
 | `artifact_registry` | Location, repository name, retention settings | Docker repository URI for a separate build step |
 | `storage` | Project, unique bucket name, region, private access log destination, noncurrent retention | Private application bucket name, never a state bucket |
-| `secret_manager` | Secret names and replication policy | Secret resource IDs only. An external writer supplies versions. |
+| [`secret_manager`](../modules/secret_manager/README.md) | Project, secret names, replication mode and replica locations | Secret resource IDs only. An external writer supplies versions. |
 | `network` | Region, subnet CIDR, reserved service range | Network and subnet IDs, completed private services connection |
 | `cloud_sql` | Network with private services access ready, engine version, capacity, backup policy | Instance connection name and database name |
 | `cloud_run`, used twice | Image digest, identity, ingress, scale bounds, optional network and secret references | Service name and canonical URL |

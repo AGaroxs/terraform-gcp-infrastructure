@@ -28,6 +28,8 @@ Terraform CLI matched 1.16.3. TFLint 0.66.0 loaded the Google 0.41.0 ruleset. Ch
 
 ## 2. Core Infrastructure
 
+[Issue #10](https://github.com/AGaroxs/terraform-gcp-infrastructure/issues/10) covers [Secret Manager containers](modules/secret_manager/README.md). The module manages metadata only. External version creation and rotation remain operational prerequisites under [ADR 0006](docs/adr/0006-secret-containers.md).
+
 [Issue #9](https://github.com/AGaroxs/terraform-gcp-infrastructure/issues/9) covers the [application storage module](modules/storage/README.md). Its plan-only tests use a mocked provider. Live access logging requires an existing destination as described in [ADR 0005](docs/adr/0005-application-storage.md).
 
 **Dependencies** — Phase 1 review, accepted tool baseline and module contracts. Offline work can begin without billing, ADC or GCS access.

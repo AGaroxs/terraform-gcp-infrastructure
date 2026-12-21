@@ -2,7 +2,7 @@
 
 A reusable Terraform blueprint for running a full-stack application on Google Cloud. The goal is to let teams deploy the same application to development, staging and production while keeping each environment's data, identities and Terraform state separate.
 
-**Status — Phase 2 · Core Infrastructure in progress.** The [private application storage module](modules/storage/README.md) includes mocked Terraform tests. Environment roots, workflows and demo services are pending. Reading and reviewing the foundation requires no Google Cloud account.
+**Status — Phase 2 · Core Infrastructure in progress.** The [Artifact Registry](modules/artifact_registry/README.md), [application storage](modules/storage/README.md) and [Secret Manager](modules/secret_manager/README.md) modules include mocked Terraform tests. Environment roots, workflows and demo services are pending. Reading and reviewing the foundation requires no Google Cloud account.
 
 ## What the blueprint will support
 
@@ -47,7 +47,7 @@ tflint --version
 checkov --config-file .checkov.yaml --show-config
 ```
 
-Use the [validation sequence](AGENTS.md#validation-once-terraform-exists) with `TARGET=modules/storage`. It covers formatting, provider schemas, lint, security checks and mocked tests.
+Use the [validation sequence](AGENTS.md#validation-once-terraform-exists) with each module path, for example `TARGET=modules/secret_manager`. It covers formatting, provider schemas, lint, security checks and mocked tests.
 
 ## License
 
