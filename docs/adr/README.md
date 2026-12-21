@@ -8,5 +8,6 @@ Accepted decisions describe the intended design. Acceptance does not imply a dep
 | [0002](0002-state-bootstrap.md) | Externally bootstrap versioned GCS state | Accepted for design |
 | [0003](0003-runtime-and-data-path.md) | Authenticate service calls and use private database networking | Accepted for design |
 | [0004](0004-keyless-delivery.md) | Use short-lived identities for operators and GitHub Actions | Accepted for design |
+| [0005](0005-application-storage.md) | Separate application objects and access logs | Accepted for the storage module |
 
 Add a numbered record for a material change. Include context, alternatives, consequences and a verification method. Link a replacement from the superseded record to preserve history.

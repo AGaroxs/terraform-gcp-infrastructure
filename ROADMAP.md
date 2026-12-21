@@ -1,6 +1,6 @@
 # Delivery roadmap
 
-**Current phase — 1. Project Foundation.** Later phases describe intended work. Completion requires evidence for the exit criteria. A documented cloud control remains unverified until it is tested in an authorized environment.
+**Current phase — 2. Core Infrastructure.** Later phases describe intended work. Completion requires evidence for the exit criteria. A documented cloud control remains unverified until it is tested in an authorized environment.
 
 ## 1. Project Foundation
 
@@ -27,6 +27,8 @@
 Terraform CLI matched 1.16.3. TFLint 0.66.0 loaded the Google 0.41.0 ruleset. Checkov 3.4.15 loaded the Terraform policy configuration. Both Mermaid diagrams parsed. Local link, Git whitespace and ignore checks passed, including nested lock files. No Terraform configuration exists yet, so provider validation, infrastructure scans and Terraform Test have no coverage. Cloud controls remain untested.
 
 ## 2. Core Infrastructure
+
+[Issue #9](https://github.com/AGaroxs/terraform-gcp-infrastructure/issues/9) covers the [application storage module](modules/storage/README.md). Its plan-only tests use a mocked provider. Live access logging requires an existing destination as described in [ADR 0005](docs/adr/0005-application-storage.md).
 
 **Dependencies** — Phase 1 review, accepted tool baseline and module contracts. Offline work can begin without billing, ADC or GCS access.
 
