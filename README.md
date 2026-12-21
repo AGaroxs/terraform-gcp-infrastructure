@@ -2,7 +2,7 @@
 
 A reusable Terraform blueprint for running a full-stack application on Google Cloud. The goal is to let teams deploy the same application to development, staging and production while keeping each environment's data, identities and Terraform state separate.
 
-**Status — Phase 1 · Project Foundation.** This repository contains design decisions, contribution rules and local tool configuration. Terraform roots, provider installation, deployable modules, workflows and demo services are scheduled for later phases. Reading and reviewing the foundation requires no Google Cloud account.
+**Status — Phase 2 · Core Infrastructure in progress.** The [private application storage module](modules/storage/README.md) includes mocked Terraform tests. Environment roots, workflows and demo services are pending. Reading and reviewing the foundation requires no Google Cloud account.
 
 ## What the blueprint will support
 
@@ -34,7 +34,7 @@ Each sample should match an ignore rule. Also check that `git check-ignore --no-
 | Tool | Baseline | Enforcement |
 | --- | --- | --- |
 | Terraform CLI | [1.16.3](https://releases.hashicorp.com/terraform/1.16.3/) | [Version file](.terraform-version). Future roots will require `= 1.16.3`. |
-| Google provider | [hashicorp/google 8.12.0](https://releases.hashicorp.com/terraform-provider-google/8.12.0/) | Proposed first selection under `~> 8.12.0` with a reviewed lock file per root. No resolution yet. |
+| Google provider | [hashicorp/google 8.12.0](https://releases.hashicorp.com/terraform-provider-google/8.12.0/) | Proposed first selection under `~> 8.12.0` with a reviewed lock file per root. Tested in the storage module. Environment locks are pending. |
 | TFLint | [0.66.0](https://github.com/terraform-linters/tflint/releases/tag/v0.66.0) | [Configuration](.tflint.hcl) pins [Google rules 0.41.0](https://github.com/terraform-linters/tflint-ruleset-google/releases/tag/v0.41.0). |
 | Checkov | [3.4.15](https://pypi.org/project/checkov/3.4.15/) | [Terraform checks](.checkov.yaml) with local policies and no soft failure. |
 
@@ -47,7 +47,7 @@ tflint --version
 checkov --config-file .checkov.yaml --show-config
 ```
 
-There is no infrastructure to validate yet. A successful command on an empty directory proves nothing about resources. The [future validation sequence](AGENTS.md#validation-once-terraform-exists) covers formatting, provider schemas, lint, security checks and mocked tests.
+Use the [validation sequence](AGENTS.md#validation-once-terraform-exists) with `TARGET=modules/storage`. It covers formatting, provider schemas, lint, security checks and mocked tests.
 
 ## License
 

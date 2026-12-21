@@ -1,6 +1,6 @@
 # Target architecture
 
-**Design only.** Phase 1 defines contracts and failure boundaries. All services, paths under future directories and deployment steps below are planned. A fork supplies its own projects, region, costs and identities.
+**Target design.** The [storage module](../modules/storage/README.md) implements the application bucket contract. Environment wiring, access log destination and live verification are pending. A fork supplies its own projects, region, costs and identities.
 
 ## One request in one environment
 
@@ -91,7 +91,7 @@ Arrows show prerequisites, including activities outside Terraform. Runtime secre
 | Bootstrap operator | Dedicated project, billing approval, region, contacts | APIs, state bucket and access, initial deploy identity, later WIF trust |
 | Environment root | Project, environment, region, resource names and policy | Runtime identities and resource-specific grants, selected service URLs |
 | `artifact_registry` | Location, repository name, retention settings | Docker repository URI for a separate build step |
-| `storage` | Unique bucket name, location, lifecycle rules | Private application bucket name, never a state bucket |
+| `storage` | Project, unique bucket name, region, private access log destination, noncurrent retention | Private application bucket name, never a state bucket |
 | `secret_manager` | Secret names and replication policy | Secret resource IDs only. An external writer supplies versions. |
 | `network` | Region, subnet CIDR, reserved service range | Network and subnet IDs, completed private services connection |
 | `cloud_sql` | Network with private services access ready, engine version, capacity, backup policy | Instance connection name and database name |
