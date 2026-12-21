@@ -1,6 +1,8 @@
 # Target architecture
 
-**Target design.** The [storage module](../modules/storage/README.md) implements the application bucket contract. Environment wiring, access log destination and live verification are pending. A fork supplies its own projects, region, costs and identities.
+**Phase 2 implementation.** Three independent child modules provide a Docker repository, an application bucket and secret containers. Each accepts a project ID and relies on the caller for provider configuration and IAM. See the [review evidence](phase-2-review.md) for verified defaults and integration risks.
+
+Both diagrams show the target deployment. The repository contains no environment roots, running services or deployment workflows. A fork supplies its own projects, region, costs and identities.
 
 ## One request in one environment
 
@@ -29,13 +31,12 @@ flowchart LR
 4. The backend uses Direct VPC egress for private ranges and a Cloud SQL language connector configured for private IP and automatic IAM database authentication. The connector provides authenticated encryption. It needs a working network path and access to Google APIs. Only the backend needs VPC attachment.
 5. Cloud Run pulls immutable images through its service agent. Application code accesses only the objects and secrets it needs. Telemetry and billing notifications have independent recipients and delivery tests.
 
-## Proposed repository layout
+## Repository layout
 
-The existing foundation lives at the root and under `docs/`. Add the following paths only when they have working contents.
+The implemented paths are `modules/artifact_registry/`, `modules/storage/` and `modules/secret_manager/`. Each contains Terraform configuration, a README and a `tests/` directory. Add the following planned paths only when they have working contents.
 
 ```text
 modules/
-  artifact_registry/     storage/          secret_manager/
   network/               cloud_sql/        cloud_run/
   observability/
 environments/
@@ -64,6 +65,7 @@ flowchart TD
   root --> identities["Runtime service accounts"]
   root --> images["Artifact Registry"]
   root --> objects["Application storage"]
+  logbucket["Caller-managed access log bucket"] --> objects
   root --> secrets["Secret metadata"]
   network --> db["Cloud SQL"]
   identities --> access["Resource grants and database login"]
@@ -73,6 +75,8 @@ flowchart TD
   images --> build["Publish verified image digests"]
   build --> api["Backend Cloud Run service"]
   access --> api
+  secrets --> writer["External writer adds a version"]
+  writer --> api
   network --> api
   build --> ui["Frontend Cloud Run service"]
   api -->|"Service URL"| ui
@@ -86,13 +90,13 @@ flowchart TD
 
 Arrows show prerequisites, including activities outside Terraform. Runtime secret versions must also exist before a consuming revision starts. Grant invocation to the **frontend identity**, which can exist before its service. This avoids a circular service dependency. Verify the grant before allowing traffic. Keep billing and federation administration outside the application deployer's permissions.
 
-| Owner | Required inputs | Outputs or contract |
+| Owner | Inputs and policy | Outputs or contract |
 | --- | --- | --- |
 | Bootstrap operator | Dedicated project, billing approval, region, contacts | APIs, state bucket and access, initial deploy identity, later WIF trust |
 | Environment root | Project, environment, region, resource names and policy | Runtime identities and resource-specific grants, selected service URLs |
-| `artifact_registry` | Location, repository name, retention settings | Docker repository URI for a separate build step |
-| `storage` | Project, unique bucket name, region, private access log destination, noncurrent retention | Private application bucket name, never a state bucket |
-| [`secret_manager`](../modules/secret_manager/README.md) | Project, secret names, replication mode and replica locations | Secret resource IDs only. An external writer supplies versions. |
+| [`artifact_registry`](../modules/artifact_registry/README.md) | Project, region, repository ID and optional cleanup and encryption settings | `repository_uri` for a separate build step |
+| [`storage`](../modules/storage/README.md) | Project, unique bucket name, region, separate access log destination and optional noncurrent retention | `bucket_name` for application data only |
+| [`secret_manager`](../modules/secret_manager/README.md) | Project and distinct secret names. Automatic replication by default or explicit regions for user-managed replication | `secret_ids` maps names to unversioned IDs. An external writer supplies versions. |
 | `network` | Region, subnet CIDR, reserved service range | Network and subnet IDs, completed private services connection |
 | `cloud_sql` | Network with private services access ready, engine version, capacity, backup policy | Instance connection name and database name |
 | `cloud_run`, used twice | Image digest, identity, ingress, scale bounds, optional network and secret references | Service name and canonical URL |

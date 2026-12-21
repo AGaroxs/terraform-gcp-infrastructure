@@ -2,9 +2,19 @@
 
 A reusable Terraform blueprint for running a full-stack application on Google Cloud. The goal is to let teams deploy the same application to development, staging and production while keeping each environment's data, identities and Terraform state separate.
 
-**Status — Phase 2 · Core Infrastructure in progress.** The [Artifact Registry](modules/artifact_registry/README.md), [application storage](modules/storage/README.md) and [Secret Manager](modules/secret_manager/README.md) modules include mocked Terraform tests. Environment roots, workflows and demo services are pending. Reading and reviewing the foundation requires no Google Cloud account.
+**Phase 2 complete · Core Infrastructure.** Three independent Terraform modules passed local validation. The [Phase 2 review](docs/phase-2-review.md) records 37 mocked test runs, seven Checkov checks and the remaining operational risks. No Google Cloud resources were deployed.
 
-## What the blueprint will support
+## Available modules
+
+| Module | What it manages | Only output |
+| --- | --- | --- |
+| [Artifact Registry](modules/artifact_registry/README.md) | A regional Docker repository with cleanup in dry-run mode by default | `repository_uri` |
+| [Cloud Storage](modules/storage/README.md) | A private application bucket with versioning and a separate caller-supplied log destination | `bucket_name` |
+| [Secret Manager](modules/secret_manager/README.md) | Protected containers with automatic or explicit replication. An external writer supplies versions. | `secret_ids` |
+
+Each module README includes a synthetic example, API prerequisites and caller responsibilities. The repository has no deployable environment root. Networking and security are next in [Phase 3](ROADMAP.md#3-networking--security).
+
+## Planned integration
 
 - Two Cloud Run services. A server component beside the React frontend will call a FastAPI backend using a short-lived identity token.
 - PostgreSQL on Cloud SQL over private networking, a private application bucket and versioned container images in Artifact Registry.
@@ -17,7 +27,7 @@ A single region per environment is the starting point. Multi-region failover, or
 
 1. Follow the request and dependency diagrams in the [architecture](docs/architecture.md).
 2. Review [trust boundaries and recovery](docs/security.md) and fill in the [cost worksheet](docs/cost-estimation.md) before proposing a deployment.
-3. Read the [decision records](docs/adr/README.md) and [phase gates](ROADMAP.md). The roadmap links the seven foundation issues.
+3. Read the [decision records](docs/adr/README.md) and [phase gates](ROADMAP.md). The roadmap links the foundation and core infrastructure issues.
 4. Follow the [contribution rules](AGENTS.md). Run the checks below from the repository root.
 
 ```sh
@@ -34,7 +44,7 @@ Each sample should match an ignore rule. Also check that `git check-ignore --no-
 | Tool | Baseline | Enforcement |
 | --- | --- | --- |
 | Terraform CLI | [1.16.3](https://releases.hashicorp.com/terraform/1.16.3/) | [Version file](.terraform-version). Future roots will require `= 1.16.3`. |
-| Google provider | [hashicorp/google 8.12.0](https://releases.hashicorp.com/terraform-provider-google/8.12.0/) | Proposed first selection under `~> 8.12.0` with a reviewed lock file per root. Tested in the storage module. Environment locks are pending. |
+| Google provider | [hashicorp/google 8.12.0](https://releases.hashicorp.com/terraform-provider-google/8.12.0/) | All three modules declare `>= 8.12.0, < 9.0.0` and were tested with 8.12.0. Future roots will use `~> 8.12.0` with reviewed lock files. |
 | TFLint | [0.66.0](https://github.com/terraform-linters/tflint/releases/tag/v0.66.0) | [Configuration](.tflint.hcl) pins [Google rules 0.41.0](https://github.com/terraform-linters/tflint-ruleset-google/releases/tag/v0.41.0). |
 | Checkov | [3.4.15](https://pypi.org/project/checkov/3.4.15/) | [Terraform checks](.checkov.yaml) with local policies and no soft failure. |
 
@@ -47,7 +57,7 @@ tflint --version
 checkov --config-file .checkov.yaml --show-config
 ```
 
-Use the [validation sequence](AGENTS.md#validation-once-terraform-exists) with each module path, for example `TARGET=modules/secret_manager`. It covers formatting, provider schemas, lint, security checks and mocked tests.
+Follow the [validation sequence](AGENTS.md#validation-once-terraform-exists) for each module. The [review commands](docs/phase-2-review.md#reproduce-the-review) cover all three from a clean checkout.
 
 ## License
 

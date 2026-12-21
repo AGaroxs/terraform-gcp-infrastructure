@@ -4,11 +4,11 @@ Creates a private, single-region Docker repository in Google Cloud Artifact Regi
 
 ## Scope
 
-This module creates only the `google_artifact_registry_repository` resource. It does **not** configure providers, backends, IAM bindings, container builds or vulnerability scanning resources. Access remains private by default because no `allUsers` or `allAuthenticatedUsers` bindings are created.
+This module creates only the `google_artifact_registry_repository` resource. It does **not** configure providers, backends, IAM bindings, container builds or vulnerability scanning resources. The module grants no access. Review inherited permissions and repository bindings before assuming that access is private.
 
 ## API prerequisites
 
-Enable the following APIs in the target project before applying from an environment root:
+Use Terraform 1.16.3 or later with `hashicorp/google` from 8.12.0 through the 8.x series. Enable the following APIs before deployment:
 
 - `artifactregistry.googleapis.com`
 - `cloudkms.googleapis.com` (only when `kms_key_name` is set)
@@ -24,7 +24,7 @@ Enable the following APIs in the target project before applying from an environm
 
 - Destroying the repository permanently deletes all stored container images and tags in it. Protect production repositories with change review in the environment root.
 - `cleanup_policy.dry_run` defaults to `true`, so Artifact Registry logs candidate deletions in Cloud Audit Logs without removing images. Review dry-run logs before setting `dry_run = false`.
-- `keep-recent-versions` always keeps at least `2` versions per package (`10` by default) to protect deployed and rollback digests.
+- `keep-recent-versions` retains the newest versions per package (default `10`, minimum `2`). An older deployed or rollback digest can fall outside this window. Tag those digests with a configured protected prefix, retain the tags and verify the [cleanup preview](https://cloud.google.com/artifact-registry/docs/repositories/cleanup-policy) before enabling deletion.
 - `delete-old-untagged` deletes untagged digests older than `untagged_older_than_days` (`30` days by default).
 - Deletion of tagged images is disabled by default (`tagged_older_than_days = null`). When enabled, `tagged_older_than_days` must be greater than or equal to `untagged_older_than_days`.
 - When `protected_tag_prefixes` is non-empty, `keep-protected-tags` retains matching tagged images indefinitely. In Artifact Registry, `KEEP` policies take precedence over `DELETE` policies.
@@ -46,6 +46,10 @@ Enable the following APIs in the target project before applying from an environm
 | Name | Description |
 | --- | --- |
 | `repository_uri` | Canonical Docker repository URI (`<location>-docker.pkg.dev/<project>/<repository_id>`) for publishing and referencing images by digest. |
+
+## Verification
+
+Follow the [repository checks](../../AGENTS.md#validation-once-terraform-exists) with `TARGET=modules/artifact_registry`. The mocked tests cover both default encryption and an explicit key reference. A passing `CKV_GCP_84` check alone cannot establish that a customer-managed key was selected. See the [Phase 2 review](../../docs/phase-2-review.md#checkov-findings-and-limits).
 
 ## Example
 
