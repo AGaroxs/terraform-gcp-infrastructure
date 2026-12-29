@@ -2,7 +2,7 @@
 
 A reusable Terraform blueprint for running a full-stack application on Google Cloud. The goal is to let teams deploy the same application to development, staging and production while keeping each environment's data, identities and Terraform state separate.
 
-**Phase 3 · Networking & Security in progress.** Six independent Terraform modules are available for local validation. The [Phase 2 review](docs/phase-2-review.md) covers the three core modules. The [network module](modules/network/README.md) adds the private network foundation. No Google Cloud resources were deployed.
+**Phase 3 complete · Networking & Security.** Six Terraform modules and the IAM fixture passed 133 local tests. The [Phase 3 review](docs/phase-3-review.md) records the combined plan, capacity limits and remaining live checks. No Google Cloud resources were deployed.
 
 ## Available modules
 
@@ -60,7 +60,7 @@ tflint --version
 checkov --config-file .checkov.yaml --show-config
 ```
 
-Follow the [validation sequence](AGENTS.md#validation-once-terraform-exists) for each module and the `tests/iam` fixture. The [Phase 2 commands](docs/phase-2-review.md#reproduce-the-review) cover the core modules. For `TARGET=modules/network`, also [review the dependency graph](modules/network/README.md#local-verification).
+Follow the [validation sequence](AGENTS.md#validation-once-terraform-exists) for each module and the `tests/iam` fixture. The [Phase 3 commands](docs/phase-3-review.md#reproduce-the-review) cover all seven targets. For `TARGET=modules/network`, also [review the dependency graph](modules/network/README.md#local-verification).
 
 ## License
 

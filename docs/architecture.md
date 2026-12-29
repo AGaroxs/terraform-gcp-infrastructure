@@ -1,6 +1,6 @@
 # Target architecture
 
-**Available modules.** Six independent child modules provide a Docker repository, an application bucket, secret containers, a [custom VPC with private services access](../modules/network/README.md) with [private PostgreSQL](../modules/cloud_sql/README.md) and [Cloud Run services](../modules/cloud_run/README.md). Each accepts a project ID and relies on the caller for provider configuration and IAM. See the [Phase 2 review](phase-2-review.md) and [network design](networking.md) for verification limits and integration risks.
+**Phase 3 complete.** The [six modules](../README.md#available-modules) passed local validation. The [combined review](phase-3-review.md#contract-review) traces private networking through SQL and Cloud Run. The caller owns provider configuration and environment policy.
 
 The [IAM fixture](../tests/iam/README.md) checks proposed grants against the [access matrix](iam.md#access-matrix). Both diagrams show the target deployment. The repository contains no environment roots, running services or deployment workflows. A fork supplies its own projects, region, costs and identities.
 
@@ -63,7 +63,7 @@ flowchart TD
   operator --> prerequisites["API enablement and service identities"]
   prerequisites --> network["Network, subnet and private services access"]
   root --> network
-  root --> identities["Runtime and migration accounts"]
+  operator --> identities["Runtime and migration accounts"]
   root --> images["Artifact Registry"]
   root --> objects["Application storage"]
   logbucket["Caller-managed access log bucket"] --> objects
@@ -91,7 +91,7 @@ flowchart TD
   operator --> budget["Project-scoped billing alerts"]
 ```
 
-Arrows show prerequisites, including activities outside Terraform. Runtime secret versions must also exist before a consuming revision starts. Grant invocation to the **frontend identity**, which can exist before its service. This avoids a circular service dependency. Verify the grant before allowing traffic. Keep billing and federation administration outside the application deployer's permissions.
+Arrows show prerequisites, including activities outside Terraform. The identity administrator provisions the accounts and the root selects them. The service URL arrow represents intended application wiring. The Cloud Run module currently accepts only secret references for environment variables. Phase 4 must resolve how to pass the backend URL and database identifiers. Runtime secret versions must also exist before a consuming revision starts. Grant invocation to the **frontend identity**, which can exist before its service. This avoids a circular service dependency. Verify the grant before allowing traffic. Keep billing and federation administration outside the application deployer's permissions.
 
 | Owner | Inputs and policy | Outputs or contract |
 | --- | --- | --- |
@@ -118,7 +118,7 @@ Choose a separate project, bucket and deployment identity per environment. Use t
 
 ## Operational limits to test
 
-- Size the database pool across workers and all live revisions. Test reconnects on startup, rollout overlap, transient VPC delays and database failover. See the [capacity worksheet](cost-estimation.md).
+- Size the database pool across workers and all live revisions. Test reconnects on startup, rollout overlap, transient VPC delays and database failover. See the [reviewed connection and address budget](phase-3-review.md#connection-and-address-budget).
 - Verify recovery of Terraform state and PostgreSQL separately. Restoring one does not restore the other.
 - Treat the frontend proxy as an exposed application boundary. Test token audience, route allowlisting and per-user authorization as described in the [security model](security.md).
 

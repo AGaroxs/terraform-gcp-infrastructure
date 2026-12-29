@@ -1,6 +1,6 @@
 # Delivery roadmap
 
-**Phases 1 and 2 complete. Phase 3 implementation in progress.** The network, database and Cloud Run modules are available. Live IAM assignments, environment roots and deployment workflows remain planned. Completion requires evidence for the exit criteria. A documented cloud control remains unverified until it is tested in an authorized environment.
+**Phases 1–3 complete.** The [Phase 3 review](docs/phase-3-review.md) records the local evidence. Phase 4 will compose the modules in separate environment roots. Live IAM assignments, deployment workflows and operational verification remain pending.
 
 ## 1. Project Foundation
 
@@ -53,14 +53,14 @@ Terraform CLI matched 1.16.3. TFLint 0.66.0 loaded the Google 0.41.0 ruleset. Ch
 | [#17](https://github.com/AGaroxs/terraform-gcp-infrastructure/issues/17) | [Custom VPC, backend subnet and private services access](modules/network/README.md) with [scoped egress](docs/adr/0008-private-services-egress.md) | Implemented and tested locally |
 | [#18](https://github.com/AGaroxs/terraform-gcp-infrastructure/issues/18) | [Private Cloud SQL for PostgreSQL](modules/cloud_sql/README.md) | Implemented and tested locally |
 | [#19](https://github.com/AGaroxs/terraform-gcp-infrastructure/issues/19) | [Reusable Cloud Run service](modules/cloud_run/README.md) | Implemented and tested locally |
-| [#20](https://github.com/AGaroxs/terraform-gcp-infrastructure/issues/20) | [Identity and grant contracts](docs/iam.md) with [mocked denial tests](tests/iam/README.md) | Verified locally using synthetic bindings | |
-| [#21](https://github.com/AGaroxs/terraform-gcp-infrastructure/issues/21) | Phase 3 verification and handoff | Planned |
+| [#20](https://github.com/AGaroxs/terraform-gcp-infrastructure/issues/20) | [Identity and grant contracts](docs/iam.md) with [mocked denial tests](tests/iam/README.md) | Verified locally using synthetic bindings |
+| [#21](https://github.com/AGaroxs/terraform-gcp-infrastructure/issues/21) | [Phase 3 verification and handoff](docs/phase-3-review.md) | Local review complete |
 
 **Exit criteria**
 
-- [ ] Mocked plans verify non-overlapping ranges, network readiness before SQL, disabled public database IPv4 and private-range backend egress.
-- [ ] Tests reject anonymous backend access, excessive service account grants and unsafe production deletion settings. Only the frontend may opt into public invocation.
-- [ ] Record the access matrix, the connection budget and the live checks deferred to Phases 4 and 7.
+- [x] Mocked plans and the dependency graph verify non-overlapping ranges, network readiness before SQL, disabled public database IPv4 and private-range backend egress.
+- [x] Tests reject anonymous backend access, excessive service account grants and unsafe production deletion settings. Only the frontend may opt into public invocation.
+- [x] The [access matrix](docs/iam.md#access-matrix), [connection budget](docs/phase-3-review.md#connection-and-address-budget) and [live checks deferred to Phases 4 and 7](docs/phase-3-review.md#handoff) are documented.
 
 ## 4. Multi-Environment Configuration
 

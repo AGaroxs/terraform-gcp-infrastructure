@@ -1,8 +1,10 @@
 # Identity and grant contracts
 
-[Issue #20](https://github.com/AGaroxs/terraform-gcp-infrastructure/issues/20) specifies the intended permissions for one workload project. The [test fixture](../tests/iam/README.md) models selected grants with synthetic inputs. No account, key, binding or database login has been created. Phase 4 roots will select identities and resources per environment under [ADR 0011](adr/0011-iam-ownership.md).
+[Issue #20](https://github.com/AGaroxs/terraform-gcp-infrastructure/issues/20) specifies the intended permissions for one workload project. The [test fixture](../tests/iam/README.md) passed [18 mocked runs](phase-3-review.md#validation-evidence) with synthetic inputs. No account, key, binding or database login has been created. Phase 4 roots will select identities and resources per environment under [ADR 0011](adr/0011-iam-ownership.md).
 
 ## Access matrix
+
+The fixture covers repository publishing, backend invocation, optional application data access and conditional SQL grants and logins. It checks deployer separation only. Account creation, runtime attachments, effective denials, schema grants, service agents, state, billing and trust remain outside the fixture.
 
 Each row lists the intended access and example actions that must fail. Treat unlisted access as forbidden by design. These are acceptance tests for effective permissions, not explicit IAM deny policies. Check inherited roles, groups, service account policies, custom roles and indirect access before sign-off.
 
@@ -37,4 +39,4 @@ All application, migration and publishing identities must lack state, billing, t
 
 In Phase 4, use isolated approved projects and synthetic data. Test each row with its own identity and a known-good control request. Confirm the denied operation fails for authorization reasons. Include another instance, secret version, bucket, service, repository and environment. Verify no unconditional grant bypasses a condition. Check both IAM and PostgreSQL permissions. Inspect planned account attachments and policy changes before promotion.
 
-In Phases 5 and 7, test federation claim rejection, independent deployment and publishing, migration DDL versus backend DML, wrong-audience and anonymous denial, rotation during overlap and revocation. Record sanitized principal, resource, expected outcome and observed status. Never retain tokens, payloads or state in evidence.
+In Phase 5, test federation claim rejection and independent deployment and publishing. In Phase 7, test migration DDL versus backend DML, wrong-audience and anonymous denial, rotation during overlap and revocation. Record sanitized principal, resource, expected outcome and observed status. Never retain tokens, payloads or state in evidence.
