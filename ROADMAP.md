@@ -64,6 +64,8 @@ Terraform CLI matched 1.16.3. TFLint 0.66.0 loaded the Google 0.41.0 ruleset. Ch
 
 ## 4. Multi-Environment Configuration
 
+**Progress** — [#28](https://github.com/AGaroxs/terraform-gcp-infrastructure/issues/28) documents the [synthetic inventory, GCS bootstrap and offline mismatch rehearsal](docs/environment-bootstrap.md). Environment roots and live verification remain pending.
+
 **Dependencies** — Phases 2 and 3. Before any live work, require separate authorized projects, a cost estimate, a budget contact, initial alerts and the [bootstrap checklist](docs/adr/0002-state-bootstrap.md).
 
 **Work** — Compose three thin roots with partial backends, distinct deployment identities and explicit differences in sizing and retention. Generate and review provider locks per root. Prepare an operator runbook and a promotion checklist. Use real approved image digests only when deploying services.
