@@ -13,5 +13,6 @@ Accepted decisions describe the intended design. Acceptance does not imply a dep
 | [0007](0007-private-network-readiness.md) | Order private SQL creation through the network output | Accepted for design |
 | [0008](0008-private-services-egress.md) | Restrict private services egress and sample subnet flow logs | Accepted for the network module |
 | [0009](0009-private-postgresql.md) | Protect private PostgreSQL and limit statement logging | Accepted for the Cloud SQL module |
+| [0010](0010-cloud-run-invocation.md) | Authenticate Cloud Run by default and isolate backend networking | Accepted for the Cloud Run module |
 
 Add a numbered record for a material change. Include context, alternatives, consequences and a verification method. Link a replacement from the superseded record to preserve history.
