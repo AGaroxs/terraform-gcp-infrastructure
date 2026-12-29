@@ -2,7 +2,7 @@
 
 A reusable Terraform blueprint for running a full-stack application on Google Cloud. The goal is to let teams deploy the same application to development, staging and production while keeping each environment's data, identities and Terraform state separate.
 
-**Phase 3 complete · Networking & Security.** Six Terraform modules and the IAM fixture passed 133 local tests. The [Phase 3 review](docs/phase-3-review.md) records the combined plan, capacity limits and remaining live checks. No Google Cloud resources were deployed.
+**Phase 4 · Multi-Environment Configuration in progress.** The [environment inventory and GCS bootstrap runbook](docs/environment-bootstrap.md) describe the planned isolation boundaries. Six Terraform modules and the IAM fixture passed 133 local tests in the [Phase 3 review](docs/phase-3-review.md). No Google Cloud resources were deployed.
 
 ## Available modules
 

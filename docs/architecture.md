@@ -109,6 +109,8 @@ Pass `module.network.network_id` to the SQL private network input as described i
 
 ## Environment and bootstrap sequence
 
+Use the [environment inventory and GCS bootstrap runbook](environment-bootstrap.md) to check the bucket owner, backend identity and provider target independently. The [offline mismatch rehearsal](environment-bootstrap.md#offline-mismatch-rehearsal) illustrates when to stop before initialization.
+
 Choose a separate project, bucket and deployment identity per environment. Use the default CLI workspace and a stable `application` prefix inside each dedicated bucket. No state sharing. [ADR 0001](adr/0001-environment-isolation.md) explains isolation and [ADR 0002](adr/0002-state-bootstrap.md) defines the external bootstrap and recovery contract.
 
 1. Before a future deployment, confirm billing ownership, allowed regions, quotas, retention, alerts and operator authorization. Enable the APIs needed by that phase. Core requires Service Usage, Cloud Storage, Artifact Registry, Secret Manager and IAM as applicable.
