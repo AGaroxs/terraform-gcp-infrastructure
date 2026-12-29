@@ -1,0 +1,11 @@
+metadata:
+  id: CKV2_LOCAL_2
+  name: Require the Cloud Run v2 Invoker IAM check by default
+  category: IAM
+definition:
+  cond_type: attribute
+  resource_types:
+    - google_cloud_run_v2_service
+  attribute: invoker_iam_disabled
+  operator: equals
+  value: false

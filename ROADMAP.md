@@ -1,6 +1,6 @@
 # Delivery roadmap
 
-**Phases 1 and 2 complete. Phase 3 implementation in progress.** The network and database modules are available. Runtime modules, environment roots and deployment workflows remain planned. Completion requires evidence for the exit criteria. A documented cloud control remains unverified until it is tested in an authorized environment.
+**Phases 1 and 2 complete. Phase 3 implementation in progress.** The network, database and Cloud Run modules are available. IAM grants, environment roots and deployment workflows remain planned. Completion requires evidence for the exit criteria. A documented cloud control remains unverified until it is tested in an authorized environment.
 
 ## 1. Project Foundation
 
@@ -52,7 +52,7 @@ Terraform CLI matched 1.16.3. TFLint 0.66.0 loaded the Google 0.41.0 ruleset. Ch
 | [#16](https://github.com/AGaroxs/terraform-gcp-infrastructure/issues/16) | [Address plan, API ownership and security boundaries](docs/networking.md) and [ADR 0007](docs/adr/0007-private-network-readiness.md) | Design documented |
 | [#17](https://github.com/AGaroxs/terraform-gcp-infrastructure/issues/17) | [Custom VPC, backend subnet and private services access](modules/network/README.md) with [scoped egress](docs/adr/0008-private-services-egress.md) | Implemented and tested locally |
 | [#18](https://github.com/AGaroxs/terraform-gcp-infrastructure/issues/18) | [Private Cloud SQL for PostgreSQL](modules/cloud_sql/README.md) | Implemented and tested locally |
-| [#19](https://github.com/AGaroxs/terraform-gcp-infrastructure/issues/19) | Reusable Cloud Run service | Planned |
+| [#19](https://github.com/AGaroxs/terraform-gcp-infrastructure/issues/19) | [Reusable Cloud Run service](modules/cloud_run/README.md) | Implemented and tested locally |
 | [#20](https://github.com/AGaroxs/terraform-gcp-infrastructure/issues/20) | Runtime and migration identities, scoped grants and denial tests | Planned |
 | [#21](https://github.com/AGaroxs/terraform-gcp-infrastructure/issues/21) | Phase 3 verification and handoff | Planned |
 

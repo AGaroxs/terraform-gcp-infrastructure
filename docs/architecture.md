@@ -1,6 +1,6 @@
 # Target architecture
 
-**Available modules.** Five independent child modules provide a Docker repository, an application bucket, secret containers, a [custom VPC with private services access](../modules/network/README.md) and [private PostgreSQL](../modules/cloud_sql/README.md). Each accepts a project ID and relies on the caller for provider configuration and IAM. See the [Phase 2 review](phase-2-review.md) and [network design](networking.md) for verification limits and integration risks.
+**Available modules.** Six independent child modules provide a Docker repository, an application bucket, secret containers, a [custom VPC with private services access](../modules/network/README.md) with [private PostgreSQL](../modules/cloud_sql/README.md) and [Cloud Run services](../modules/cloud_run/README.md). Each accepts a project ID and relies on the caller for provider configuration and IAM. See the [Phase 2 review](phase-2-review.md) and [network design](networking.md) for verification limits and integration risks.
 
 Both diagrams show the target deployment. The repository contains no environment roots, running services or deployment workflows. A fork supplies its own projects, region, costs and identities.
 
@@ -33,11 +33,10 @@ flowchart TD
 
 ## Repository layout
 
-The implemented paths are `modules/artifact_registry/`, `modules/storage/`, `modules/secret_manager/`, `modules/network/` and `modules/cloud_sql/`. Each contains Terraform configuration, a README and a `tests/` directory. Add the following planned paths only when they have working contents.
+The implemented paths are `modules/artifact_registry/`, `modules/storage/`, `modules/secret_manager/`, `modules/network/`, `modules/cloud_sql/` and `modules/cloud_run/`. Each contains Terraform configuration, a README and a `tests/` directory. Add the following planned paths only when they have working contents.
 
 ```text
 modules/
-  cloud_run/
   observability/
 environments/
   development/
@@ -103,7 +102,7 @@ Arrows show prerequisites, including activities outside Terraform. Runtime secre
 | [`secret_manager`](../modules/secret_manager/README.md) | Project and distinct secret names. Automatic replication by default or explicit regions for user-managed replication | `secret_ids` maps names to unversioned IDs. An external writer supplies versions. |
 | [`network`](../modules/network/README.md) | Project, VPC name, region, subnet CIDR, usable address budget and PSA CIDR | `subnet_id` for Direct VPC egress and `network_id` with an explicit connection dependency |
 | [`cloud_sql`](../modules/cloud_sql/README.md) | Network with private services access ready, engine version, capacity, backup policy | `instance_connection_name` and `database_name` |
-| `cloud_run`, used twice | Image digest, identity, ingress, scale bounds, optional network and secret references | Service name and canonical URL |
+| [`cloud_run`](../modules/cloud_run/README.md), used twice | Role, image digest, identity, public access opt-in, scaling, backend network and secret references | `service_name` and `service_url` |
 | `observability` | Service and database identifiers, thresholds and verified channels | Alert policy and dashboard identifiers |
 
 Pass `module.network.network_id` to the SQL private network input as described in [ADR 0007](adr/0007-private-network-readiness.md). The output carries the dependency on the Service Networking connection. Allow time for IAM propagation. Deploy images in a separate release step before declaring a revision. Never build containers in a Terraform provisioner.
