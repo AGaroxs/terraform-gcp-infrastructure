@@ -125,6 +125,43 @@ variable "network" {
   }
 }
 
+variable "runtime" {
+  description = "Non-secret application outputs. Omit for standalone services. Supply backend_url for web or all three data identifiers for api."
+  type = object({
+    backend_url              = optional(string)
+    instance_connection_name = optional(string)
+    database_name            = optional(string)
+    bucket_name              = optional(string)
+  })
+  default = null
+
+  validation {
+    condition = var.runtime == null || var.service_role != "frontend" || (
+      can(regex("^https://[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?([.][a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)?[.]run[.]app$", var.runtime.backend_url)) &&
+      !can(regex("---", var.runtime.backend_url)) &&
+      var.runtime.instance_connection_name == null && var.runtime.database_name == null && var.runtime.bucket_name == null
+    )
+    error_message = "Supply only the untagged Cloud Run HTTPS backend origin for the frontend."
+  }
+
+  validation {
+    condition = var.runtime == null || var.service_role != "backend" || (
+      var.runtime.backend_url == null &&
+      can(regex("^${var.project_id}:${var.region}:[a-z]([a-z0-9-]{0,61}[a-z0-9])?$", var.runtime.instance_connection_name)) &&
+      can(regex("^[a-z][a-z0-9_]{0,62}$", var.runtime.database_name)) &&
+      !can(regex("^(postgres|template0|template1|cloudsqladmin)$", var.runtime.database_name)) &&
+      can(regex("^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$", var.runtime.bucket_name)) &&
+      !can(regex("^goog|g[o0][o0]gle", var.runtime.bucket_name))
+    )
+    error_message = "Supply only a same-project regional instance connection name, application database and bucket for the backend."
+  }
+
+  validation {
+    condition     = var.runtime == null || strcontains(var.image, var.service_role == "frontend" ? "/web@sha256:" : "/api@sha256:")
+    error_message = "The application frontend requires the web image and the backend requires the api image."
+  }
+}
+
 variable "secret_env" {
   description = "Backend environment names mapped to unversioned secret IDs and positive version numbers."
   type = map(object({
@@ -142,11 +179,13 @@ variable "secret_env" {
   validation {
     condition = alltrue([for name, ref in var.secret_env : try(
       can(regex("^[A-Z_][A-Z0-9_]*$", name)) &&
+      !startswith(name, "X_GOOGLE_") &&
       !contains(["PORT", "K_SERVICE", "K_REVISION", "K_CONFIGURATION", "GOOGLE_APPLICATION_CREDENTIALS"], name) &&
+      !contains(["BACKEND_URL", "INSTANCE_CONNECTION_NAME", "DATABASE_NAME", "BUCKET_NAME"], name) &&
       can(regex("^projects/${var.project_id}/secrets/[a-zA-Z0-9_-]{1,255}$", ref.secret_id)) &&
       ref.version >= 1 && floor(ref.version) == ref.version,
       false
     )])
-    error_message = "Use non-reserved uppercase environment names, same-project secret IDs and positive integer versions."
+    error_message = "Use uppercase names outside platform and runtime reservations, same-project secret IDs and positive integer versions."
   }
 }

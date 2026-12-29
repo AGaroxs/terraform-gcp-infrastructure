@@ -85,13 +85,14 @@ flowchart TD
   api -->|"Service URL"| ui
   api --> invoke["Backend invoker grant"]
   identities --> invoke
+  invoke -->|"Verify access"| ui
   api --> metrics["Monitoring and log policies"]
   ui --> metrics
   db --> metrics
   operator --> budget["Project-scoped billing alerts"]
 ```
 
-Arrows show prerequisites, including activities outside Terraform. The identity administrator provisions the accounts and the root selects them. The service URL arrow represents intended application wiring. The Cloud Run module currently accepts only secret references for environment variables. Phase 4 must resolve how to pass the backend URL and database identifiers. Runtime secret versions must also exist before a consuming revision starts. Grant invocation to the **frontend identity**, which can exist before its service. This avoids a circular service dependency. Verify the grant before allowing traffic. Keep billing and federation administration outside the application deployer's permissions.
+Arrows show prerequisites, including activities outside Terraform. The identity administrator provisions the accounts and the root selects them. The [typed runtime inputs](adr/0012-runtime-configuration.md) pass the backend URL to the frontend and SQL and storage identifiers to the backend. Runtime secret versions must also exist before a consuming revision starts. Grant invocation to the **frontend identity**, which can exist before its service. This avoids a circular service dependency. Verify the grant before allowing traffic. Keep billing and federation administration outside the application deployer's permissions.
 
 | Owner | Inputs and policy | Outputs or contract |
 | --- | --- | --- |
@@ -102,7 +103,7 @@ Arrows show prerequisites, including activities outside Terraform. The identity 
 | [`secret_manager`](../modules/secret_manager/README.md) | Project and distinct secret names. Automatic replication by default or explicit regions for user-managed replication | `secret_ids` maps names to unversioned IDs. An external writer supplies versions. |
 | [`network`](../modules/network/README.md) | Project, VPC name, region, subnet CIDR, usable address budget and PSA CIDR | `subnet_id` for Direct VPC egress and `network_id` with an explicit connection dependency |
 | [`cloud_sql`](../modules/cloud_sql/README.md) | Network with private services access ready, engine version, capacity, backup policy | `instance_connection_name` and `database_name` |
-| [`cloud_run`](../modules/cloud_run/README.md), used twice | Role, image digest, identity, public access opt-in, scaling, backend network and secret references | `service_name` and `service_url` |
+| [`cloud_run`](../modules/cloud_run/README.md), used twice | Role, image digest, identity, public access opt-in, scaling, runtime identifiers, backend network and secret references | `service_name` and `service_url` |
 | `observability` | Service and database identifiers, thresholds and verified channels | Alert policy and dashboard identifiers |
 
 Pass `module.network.network_id` to the SQL private network input as described in [ADR 0007](adr/0007-private-network-readiness.md). The output carries the dependency on the Service Networking connection. Allow time for IAM propagation. Deploy images in a separate release step before declaring a revision. Never build containers in a Terraform provisioner.

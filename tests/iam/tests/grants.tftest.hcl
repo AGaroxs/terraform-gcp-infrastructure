@@ -207,6 +207,20 @@ run "reject_shared_migration" {
   expect_failures = [var.accounts]
 }
 
+run "reject_frontend_as_migration" {
+  command = plan
+  variables {
+    accounts = {
+      frontend  = "web-dev@example-dev-123456.iam.gserviceaccount.com"
+      backend   = "api-dev@example-dev-123456.iam.gserviceaccount.com"
+      migration = "web-dev@example-dev-123456.iam.gserviceaccount.com"
+      publisher = "publish-dev@example-dev-123456.iam.gserviceaccount.com"
+      deployer  = "deploy-dev@example-dev-123456.iam.gserviceaccount.com"
+    }
+  }
+  expect_failures = [var.accounts]
+}
+
 run "reject_shared_publisher" {
   command = plan
   variables {

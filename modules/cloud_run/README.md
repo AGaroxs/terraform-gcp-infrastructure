@@ -4,7 +4,7 @@ Use one instance of this child module for each service. It manages a single [Clo
 
 ## Example
 
-These calls assume repository-relative paths and existing [registry](../artifact_registry/README.md), [network](../network/README.md) and [secrets](../secret_manager/README.md) modules. The accounts, digests and version are synthetic. A publisher must push and verify the actual images and a separate writer must populate the secret before deployment.
+These calls assume repository-relative paths and existing [registry](../artifact_registry/README.md), [network](../network/README.md), [SQL](../cloud_sql/README.md) as `sql`, [storage](../storage/README.md) as `assets` and [secrets](../secret_manager/README.md) modules. The accounts, digests and version are synthetic. A publisher must push and verify the actual images and a separate writer must populate the secret before deployment.
 
 ```hcl
 module "frontend" {
@@ -13,6 +13,7 @@ module "frontend" {
   region          = "us-central1"
   service_name    = "web"
   service_role    = "frontend"
+  runtime         = { backend_url = module.backend.service_url }
   service_account = "web-dev@example-dev-123456.iam.gserviceaccount.com"
   image           = "${module.registry.repository_uri}/web@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
 }
@@ -28,6 +29,11 @@ module "backend" {
   network = {
     network_id = module.network.network_id
     subnet_id  = module.network.subnet_id
+  }
+  runtime = {
+    instance_connection_name = module.sql.instance_connection_name
+    database_name            = module.sql.database_name
+    bucket_name              = module.assets.bucket_name
   }
   secret_env = {
     APP_TOKEN = { secret_id = module.secrets.secret_ids["app_token"], version = 3 }
@@ -46,12 +52,21 @@ Required strings reject null. Optional non-null inputs and omitted scaling field
 | `service_role` | `frontend` or `backend`. The root must bind the correct role to each reviewed image. |
 | `service_account` | Dedicated same-project service account email. Assign different identities to the two services. |
 | `image` | Regional `repository_uri` followed by a single lowercase image name and `@sha256:` with 64 lowercase hexadecimal digits. Tags and nested paths are unsupported. |
+| `runtime` | Optional object, default null for standalone services. Application roots must use the role-specific string fields below. |
 | `public_access` | Boolean, false by default. Only a reviewed frontend may set true. |
 | `scaling` | Object with whole numbers. Per revision, `min_instances` defaults to 0 and cannot exceed `max_instances` (1–20, default 3). Per-instance `concurrency` allows 1–1000 requests, default 40. |
 | `network` | Backend requires an object containing `network_id` and `subnet_id` from the same network module. The subnet must follow its `NAME-subnet` convention. Frontend requires null (default). |
 | `secret_env` | Backend-only map, empty by default. Use uppercase environment names and objects containing a same-project `secret_id` from `secret_ids` and a positive integer `version`. Keep payloads out of Terraform. |
 
 `service_name` identifies the IAM target. `service_url` is the provider's canonical service URI and the backend token audience.
+
+## Application configuration
+
+- Frontend (`web` image). Set only `runtime.backend_url` from `module.backend.service_url`. The proxy receives `BACKEND_URL` as an untagged HTTPS `run.app` origin without path, port or query.
+- Backend (`api` image). Supply all three fields from the SQL and application storage modules. The API receives `INSTANCE_CONNECTION_NAME` in `project:region:instance` format, `DATABASE_NAME` as a PostgreSQL identifier and `BUCKET_NAME` as a bare name. Never supply a password, database URI, state bucket or log bucket.
+- These four names are reserved for plain identifiers. Secret keys also exclude `PORT`, `K_SERVICE`, `K_REVISION`, `K_CONFIGURATION`, `GOOGLE_APPLICATION_CREDENTIALS` and the [reserved prefix](https://docs.cloud.google.com/run/docs/configuring/services/environment-variables) `X_GOOGLE_`. Use `secret_env` for pinned references only.
+
+The example shows data flow. Follow the [operator sequence](../../docs/iam.md#assignment-sequence) before attaching services. Keep the frontend account independent of the frontend service. Verify grant propagation before releasing the proxy. See [ADR 0012](../../docs/adr/0012-runtime-configuration.md) for compatibility and caller checks.
 
 ## Before deployment
 
@@ -63,6 +78,6 @@ Required strings reject null. Optional non-null inputs and omitted scaling field
 
 ## Verification
 
-Follow [local validation](../../AGENTS.md#validation-once-terraform-exists) with `TARGET=modules/cloud_run`. The [mock suite](tests/cloud_run.tftest.hcl) covers three service profiles and 30 rejection cases. A temporary caller also passed a mocked plan using both examples and all three upstream modules. [CKV2_LOCAL_2](../../.checkov/policies/cloud_run_invoker.yaml) checks the default invoker setting. See [ADR 0010](../../docs/adr/0010-cloud-run-invocation.md) for coverage limits.
+Follow [local validation](../../AGENTS.md#validation-once-terraform-exists) with `TARGET=modules/cloud_run`. The [mock suite](tests/cloud_run.tftest.hcl) covers three service profiles and 30 rejection cases. The [runtime suite](tests/runtime.tftest.hcl) adds two configured profiles and 19 rejection cases. All 54 runs passed. A separate mock caller exercised both services with all five upstream modules and an operator-owned invoker grant. [CKV2_LOCAL_2](../../.checkov/policies/cloud_run_invoker.yaml) checks the default invoker setting. See [ADR 0010](../../docs/adr/0010-cloud-run-invocation.md) for coverage limits.
 
-In an authorized environment, verify effective IAM, anonymous and wrong-audience denial, user isolation, image provenance, secret startup and rotation, network reachability and peak rollout capacity. Application wiring and IAM grants remain outside this module.
+In an authorized environment, verify effective IAM, anonymous and wrong-audience denial, user isolation, image provenance, secret startup and rotation, network reachability and peak rollout capacity. Application code and IAM grants remain outside this module.

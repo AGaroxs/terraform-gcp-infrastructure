@@ -31,6 +31,20 @@ resource "google_cloud_run_v2_service" "this" {
       image = var.image
 
       dynamic "env" {
+        for_each = var.runtime == null ? {} : var.service_role == "frontend" ? {
+          BACKEND_URL = var.runtime.backend_url
+          } : {
+          INSTANCE_CONNECTION_NAME = var.runtime.instance_connection_name
+          DATABASE_NAME            = var.runtime.database_name
+          BUCKET_NAME              = var.runtime.bucket_name
+        }
+        content {
+          name  = env.key
+          value = env.value
+        }
+      }
+
+      dynamic "env" {
         for_each = var.secret_env
         content {
           name = env.key
