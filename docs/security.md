@@ -6,7 +6,7 @@ Protect four assets independently — application data, infrastructure state, th
 
 ## Identity boundaries
 
-Use user-managed accounts per purpose and environment. The table lists starting grants to test against the operations actually performed. Remove unused permissions and avoid project-wide Owner, Editor and broad default service accounts.
+Use user-managed accounts per purpose and environment. The [access matrix](iam.md#access-matrix) details ownership, denied actions and the limits of [mocked checks](../tests/iam/README.md). The table lists starting grants to test against the operations actually performed. Remove unused permissions and avoid project-wide Owner, Editor and broad default service accounts.
 
 | Principal | Minimum intended scope | Verify denial |
 | --- | --- | --- |
@@ -15,7 +15,8 @@ Use user-managed accounts per purpose and environment. The table lists starting 
 | Image publisher | `roles/artifactregistry.writer` on its target Docker repository | Cannot deploy services or read state |
 | Cloud Run service agent | Platform-managed image retrieval, repository reader only where needed | Application code has no registry writer permissions |
 | Frontend runtime | `roles/run.invoker` on the backend service | No database, state, secret or application bucket access |
-| Backend runtime | `roles/cloudsql.client` and `roles/cloudsql.instanceUser` scoped to the target instance where supported, a matching IAM DB user and explicit schema grants | No database ownership, schema migration, state or secret administration |
+| Backend runtime | `roles/cloudsql.client` and `roles/cloudsql.instanceUser` with exact instance conditions, a matching IAM DB user and explicit schema grants | No database ownership, schema migration, state or secret administration |
+| Migration runner | Separate conditional Cloud SQL grants, IAM login and application schema changes | No runtime impersonation, state or general database administration |
 | Backend data access | `roles/secretmanager.secretAccessor` on each required secret, object viewer or creator only where needed on the application bucket | No unrelated secret versions, bucket IAM changes or object deletion by default |
 | Billing operator | Budget management at the narrowest supported scope and approved notification channels | No state or application data access |
 
