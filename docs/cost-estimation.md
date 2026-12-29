@@ -32,7 +32,7 @@ Total monthly forecast = sum of environment estimates + shared costs + explicit 
 
 Development can defer SQL until a database-backed test is needed. Staging should reproduce the production topology at lower capacity where feasible. Set production HA, minimum instances, backup windows and retention from agreed availability, recovery and latency objectives. Record the reliability trade-off for any savings.
 
-For the backend, model **concurrent revisions × instances per revision × workers per instance × maximum pool size**, including overflow. Reserve additional database connections for administration, migrations and transient scaling. For example, two revisions with three instances, two workers and four connections each could consume 48 connections before reserves. Compare with the selected database limit and load-test. [Cloud Run maximum instances](https://cloud.google.com/run/docs/configuring/max-instances) can be exceeded briefly.
+For the backend, model **concurrent revisions × instances per revision × workers per instance × maximum pool size**, including overflow. Reserve additional database connections for administration, migrations and transient scaling. For example, two revisions with three instances, two workers and four connections each could consume 48 connections before reserves. The [Phase 3 budget](phase-3-review.md#connection-and-address-budget) adds explicit reserves and compares both revision limits with the proposed SQL tier. Verify the actual database limit and load-test. [Cloud Run maximum instances](https://cloud.google.com/run/docs/configuring/max-instances) can be exceeded briefly.
 
 ## Alerts and response
 
