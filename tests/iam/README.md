@@ -28,6 +28,6 @@ variables {
 
 ## Local verification
 
-Follow [repository validation](../../AGENTS.md#validation-once-terraform-exists) with `TARGET=tests/iam`. The two valid plans contain eight and eleven resources respectively. Both include one repository writer, one backend invoker, four conditional SQL memberships and two IAM database users. The second adds two bucket grants and one conditional secret grant. Sixteen rejection cases exercise identity reuse, broad invocation, excessive roles and unauthorized secrets.
+Follow [repository validation](../../AGENTS.md#validation-once-terraform-exists) with `TARGET=tests/iam`. The two valid plans contain eight and eleven resources respectively. Both include one repository writer, one backend invoker, four conditional SQL memberships and two IAM database users. The second adds two bucket grants and one conditional secret grant. Seventeen rejection cases exercise identity reuse across all three workload account pairs, broad invocation, excessive roles and unauthorized secrets.
 
 Checkov 3.4.15 reported seven passing checks on the repository, bucket and project member declarations. It did not directly cover the v2 invoker, secret member or SQL users. Terraform assertions inspect their planned values. Neither tool evaluates effective IAM, condition execution, PostgreSQL grants or inherited access. Account creation, deployment privileges, service agents, trust, state and billing are documented boundaries outside these plans.

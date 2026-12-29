@@ -15,5 +15,6 @@ Accepted decisions describe the intended design. Acceptance does not imply a dep
 | [0009](0009-private-postgresql.md) | Protect private PostgreSQL and limit statement logging | Accepted for the Cloud SQL module |
 | [0010](0010-cloud-run-invocation.md) | Authenticate Cloud Run by default and isolate backend networking | Accepted for the Cloud Run module |
 | [0011](0011-iam-ownership.md) | Separate policy ownership from runtime resources | Accepted for IAM contracts |
+| [0012](0012-runtime-configuration.md) | Pass application identifiers through typed Cloud Run inputs | Accepted for Cloud Run integration |
 
 Add a numbered record for a material change. Include context, alternatives, consequences and a verification method. Link a replacement from the superseded record to preserve history.

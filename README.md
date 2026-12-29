@@ -13,7 +13,7 @@ A reusable Terraform blueprint for running a full-stack application on Google Cl
 | [Secret Manager](modules/secret_manager/README.md) | Protected containers with automatic or explicit replication. An external writer supplies versions. | `secret_ids` |
 | [Network](modules/network/README.md) | Custom VPC, backend subnet, private services access and egress rules | `network_id`, `subnet_id` |
 | [Cloud SQL](modules/cloud_sql/README.md) | Private PostgreSQL instance and application database | `instance_connection_name`, `database_name` |
-| [Cloud Run](modules/cloud_run/README.md) | Authenticated frontend or backend service with digest-pinned image | `service_name`, `service_url` |
+| [Cloud Run](modules/cloud_run/README.md) | Authenticated frontend or backend service with a digest-pinned image and [typed runtime inputs](modules/cloud_run/README.md#application-configuration) | `service_name`, `service_url` |
 
 Each module README includes a synthetic example, API prerequisites and caller responsibilities. The repository has no deployable environment root. Review the [address plan, API ownership and security boundaries](docs/networking.md) before integration. The [IAM contracts](docs/iam.md) have [mocked tests](tests/iam/README.md). Account creation and environment assignments remain pending.
 
