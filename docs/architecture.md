@@ -2,7 +2,7 @@
 
 **Available modules.** Six independent child modules provide a Docker repository, an application bucket, secret containers, a [custom VPC with private services access](../modules/network/README.md) with [private PostgreSQL](../modules/cloud_sql/README.md) and [Cloud Run services](../modules/cloud_run/README.md). Each accepts a project ID and relies on the caller for provider configuration and IAM. See the [Phase 2 review](phase-2-review.md) and [network design](networking.md) for verification limits and integration risks.
 
-Both diagrams show the target deployment. The repository contains no environment roots, running services or deployment workflows. A fork supplies its own projects, region, costs and identities.
+The [IAM fixture](../tests/iam/README.md) checks proposed grants against the [access matrix](iam.md#access-matrix). Both diagrams show the target deployment. The repository contains no environment roots, running services or deployment workflows. A fork supplies its own projects, region, costs and identities.
 
 ## One request in one environment
 
@@ -96,7 +96,7 @@ Arrows show prerequisites, including activities outside Terraform. Runtime secre
 | Owner | Inputs and policy | Outputs or contract |
 | --- | --- | --- |
 | Bootstrap operator | Dedicated project, billing approval, region, contacts | APIs, state bucket and access, initial deploy identity, later WIF trust |
-| Environment root | Project, environment, region, resource names and policy | Runtime identities and resource-specific grants, selected service URLs |
+| Environment root | Project, environment, region, resource names and policy | Selected identities, resource targets and service URLs. A separate [authorized operator](adr/0011-iam-ownership.md) manages privileged grants. |
 | [`artifact_registry`](../modules/artifact_registry/README.md) | Project, region, repository ID and optional cleanup and encryption settings | `repository_uri` for a separate build step |
 | [`storage`](../modules/storage/README.md) | Project, unique bucket name, region, separate access log destination and optional noncurrent retention | `bucket_name` for application data only |
 | [`secret_manager`](../modules/secret_manager/README.md) | Project and distinct secret names. Automatic replication by default or explicit regions for user-managed replication | `secret_ids` maps names to unversioned IDs. An external writer supplies versions. |

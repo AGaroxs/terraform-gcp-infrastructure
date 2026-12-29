@@ -15,7 +15,7 @@ A reusable Terraform blueprint for running a full-stack application on Google Cl
 | [Cloud SQL](modules/cloud_sql/README.md) | Private PostgreSQL instance and application database | `instance_connection_name`, `database_name` |
 | [Cloud Run](modules/cloud_run/README.md) | Authenticated frontend or backend service with digest-pinned image | `service_name`, `service_url` |
 
-Each module README includes a synthetic example, API prerequisites and caller responsibilities. The repository has no deployable environment root. Review the [address plan, API ownership and security boundaries](docs/networking.md) before integration. IAM grants and runtime identities remain planned for [Phase 3](ROADMAP.md#3-networking--security).
+Each module README includes a synthetic example, API prerequisites and caller responsibilities. The repository has no deployable environment root. Review the [address plan, API ownership and security boundaries](docs/networking.md) before integration. The [IAM contracts](docs/iam.md) have [mocked tests](tests/iam/README.md). Account creation and environment assignments remain pending.
 
 ## Planned integration
 
@@ -60,7 +60,7 @@ tflint --version
 checkov --config-file .checkov.yaml --show-config
 ```
 
-Follow the [validation sequence](AGENTS.md#validation-once-terraform-exists) for each module. The [Phase 2 commands](docs/phase-2-review.md#reproduce-the-review) cover the core modules. For `TARGET=modules/network`, also [review the dependency graph](modules/network/README.md#local-verification).
+Follow the [validation sequence](AGENTS.md#validation-once-terraform-exists) for each module and the `tests/iam` fixture. The [Phase 2 commands](docs/phase-2-review.md#reproduce-the-review) cover the core modules. For `TARGET=modules/network`, also [review the dependency graph](modules/network/README.md#local-verification).
 
 ## License
 
